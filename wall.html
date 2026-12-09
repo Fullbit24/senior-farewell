@@ -6,7 +6,8 @@
 <title>The Wall</title>
 <style>
 :root{
-  --bg:#0a0908; --ink:#cfc4b4; --dim:#6f675c; --blood:#7a1f1f; --bone:#d8cdbb;
+  --bg:#000000; --ink:#d8d8d8; --dim:#919191; --mid:#A4A4A4; --line:#2e2e2e;
+  --hi:#d8d8d8; --low:#1a1a1a;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
@@ -24,61 +25,61 @@ body{
   background:linear-gradient(180deg,rgba(10,9,8,.96) 60%,rgba(10,9,8,0));
   pointer-events:none}
 #topbar a{pointer-events:auto;color:var(--dim);text-decoration:none;font-style:italic;font-size:15px}
-#topbar a:hover{color:var(--bone)}
+#topbar a:hover{color:var(--hi)}
 main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
 h1{font-size:clamp(20px,4.5vw,30px);text-align:center;font-weight:normal;
-  letter-spacing:.35em;text-transform:uppercase;color:var(--bone)}
+  letter-spacing:.35em;text-transform:uppercase;color:var(--hi)}
 .sub{text-align:center;color:var(--dim);font-style:italic;font-size:14px}
 
 /* the tilted scene — perspective box */
 #persp{perspective:1200px;width:100%}
 #scene{
   position:relative;width:100%;border-radius:4px;overflow:hidden;
-  border:1px solid #2a251f;background:#000;
+  border:1px solid #2e2e2e;background:#000;
   transform:rotateZ(-2.2deg) rotateX(3deg);
-  box-shadow:0 18px 40px rgba(0,0,0,.8),0 0 0 1px #1c1815;
+  box-shadow:0 18px 40px rgba(0,0,0,.8),0 0 0 1px #1a1a1a;
 }
 #scene img{display:block;width:100%;height:auto;filter:contrast(1.05) saturate(.85) brightness(.92)}
 .cap-guy{position:absolute; right:6%; top:4%;
-  font-size:clamp(13px,3.2vw,24px); font-weight:normal; color:var(--bone);
+  font-size:clamp(13px,3.2vw,24px); font-weight:normal; color:var(--hi);
   text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.9); white-space:nowrap;
   letter-spacing:.25em}
 /* stone panel */
 #panel{position:absolute; left:14%; top:14%; width:29%; height:46%;
   display:flex; flex-direction:column; overflow:hidden; border-radius:6px;
-  background:rgba(28,26,24,.62)}
+  background:rgba(18,18,18,.62)}
 #names{flex:1; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#8a7f6e rgba(0,0,0,0);
   -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
-  padding:9px 11px; color:#0c0b0a; font-weight:bold;
+  padding:9px 11px; color:#101010; font-weight:bold;
   font-size:clamp(9px,1.9vw,15px); line-height:1.95;
   text-shadow:0 0 1px rgba(216,205,187,.85)}
 #names::-webkit-scrollbar{width:9px}
 #names::-webkit-scrollbar-track{background:rgba(0,0,0,.25)}
-#names::-webkit-scrollbar-thumb{background:#9a8f7d;border-radius:0}
+#names::-webkit-scrollbar-thumb{background:#8a8a8a;border-radius:0}
 .nm{display:flex;align-items:center;gap:7px;white-space:nowrap}
-.nm::before{content:'✝';font-size:.72em;flex:0 0 auto;color:#3b352e}
+.nm::before{content:'✝';font-size:.72em;flex:0 0 auto;color:#2e2e2e}
 .cap-stone{position:absolute; left:14%; top:61%; width:29%;
-  font-size:clamp(8px,1.9vw,14px); color:#ded2be;
+  font-size:clamp(8px,1.9vw,14px); color:#d8d8d8;
   text-shadow:0 1px 3px #000; text-align:center; letter-spacing:.12em;
   background:rgba(0,0,0,.38); padding:6px 2px}
 #scrollhint{text-align:center;color:var(--dim);font-style:italic;font-size:13px;min-height:18px}
 
-.recent{border-top:1px solid #241f1a;border-bottom:1px solid #241f1a;padding:14px 2px}
+.recent{border-top:1px solid #2e2e2e;border-bottom:1px solid #2e2e2e;padding:14px 2px}
 .recent h2{font-size:13px;letter-spacing:.3em;text-transform:uppercase;
   color:var(--dim);margin-bottom:12px;font-weight:normal}
 .item{display:flex;gap:10px;align-items:baseline;padding:9px 0;
-  border-bottom:1px dotted #241f1a;font-size:14px;flex-wrap:wrap}
+  border-bottom:1px dotted #2e2e2e;font-size:14px;flex-wrap:wrap}
 .item:last-child{border-bottom:none}
-.item .nm2{color:var(--bone);overflow-wrap:anywhere}
+.item .nm2{color:var(--hi);overflow-wrap:anywhere}
 .item .who{color:#8a5a5a;font-style:italic}
 .item .when{color:var(--dim);font-size:12px;margin-left:auto;white-space:nowrap;
   font-variant-numeric:tabular-nums}
 
 #cta{position:fixed;right:16px;bottom:calc(var(--safe-b) + 16px);z-index:50}
-#cta a{display:inline-block;padding:12px 22px;border:1px solid var(--blood);
-  color:var(--bone);font-size:15px;letter-spacing:.2em;
+#cta a{display:inline-block;padding:12px 22px;border:1px solid var(--mid);
+  color:var(--hi);font-size:15px;letter-spacing:.2em;
   text-decoration:none;background:rgba(20,16,14,.9)}
-#cta a:hover{background:var(--blood)}
+#cta a:hover{background:var(--mid)}
 </style>
 </head>
 <body>

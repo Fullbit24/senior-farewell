@@ -9,7 +9,7 @@ const clean = (s, max = 60) => String(s || "").replace(/\s+/g, " ").trim().slice
 
 const RATE_SECONDS = 30, RATE_BUCKET_MAX = 5, MAX_PENDING = 500;
 
-async function handleNames(request, env) {
+async function handleNames(request, env, url) {
   if (!env.GRAVE_KV) return json({ ok: false, error: "kv_missing" }, 500);
 
   if (request.method === "GET") {
@@ -19,10 +19,11 @@ async function handleNames(request, env) {
 
   if (request.method === "POST") {
     let body;
-    try { body = await request.json(); } catch { return json({ ok: false, error: "bad_json" }, 400); }
-    const names = (Array.isArray(body.names) ? body.names : []).map(clean).filter(Boolean).slice(0, 20);
+    try { body = await request.json(); } catch (e) { return json({ ok: false, error: "bad_json", msg: String(e) }, 400); }
+    if (url.searchParams.has("debug")) return json({ ok: true, echo: body });
+    const names = (Array.isArray(body.names) ? body.names : []).map(s => clean(s)).filter(Boolean).slice(0, 20);
     if (!names.length) return json({ ok: false, error: "no_names" }, 400);
-    const by = clean(body.by, 40) || "anonymous";
+    const by = (body.by ? clean(body.by, 40) : "") || "anonymous";
 
     const ip = request.headers.get("cf-connecting-ip") || "unknown";
     const now = Math.floor(Date.now() / 1000);
@@ -94,7 +95,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
-    if (path === "/api/names") return handleNames(request, env);
+    if (path === "/api/names") return handleNames(request, env, url);
     if (path === "/api/mod") return handleMod(request, env);
     return env.ASSETS.fetch(request);
   },
