@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Our Memory Wall 🎀</title>
-<meta name="description" content="a little memory wall for the people we'll miss">
+<title>Senior Farewell 🎀</title>
+<meta name="description" content="a little farewell page for the people we'll miss">
 <style>
 :root{
   --pink:#ffb7d5; --lilac:#d9c2ff; --peach:#ffe0c7; --deep:#7a4a6f;
@@ -154,9 +154,10 @@ go.addEventListener('click',async ()=>{
     const d=await r.json().catch(()=>({}));
     if(d.ok){
       localStorage.setItem(LOCK,Date.now());
-      msg.textContent="pinned! their names are in good hands 🎀"; msg.className='ok';
+      msg.textContent="pinned! your names went into the jar 🫙"; msg.className='ok';
       [...rows.querySelectorAll('input')].forEach(i=>i.value='');
       nameYour.value='';
+      setTimeout(()=>{ location.href='/jar'; }, 1600);
     } else if(d.error==='cooldown'){
       msg.textContent='give it '+Math.ceil(d.wait||30)+'s, then try again 🌸';
       msg.className='err';
