@@ -72,20 +72,29 @@ async function handleMod(request, env) {
     let body;
     try { body = await request.json(); } catch { return json({ ok: false }, 400); }
     const { id, action } = body;
-    if (!id || !["approve", "reject"].includes(action)) return json({ ok: false, error: "bad_args" }, 400);
+    if (!id || !["approve", "reject", "remove"].includes(action)) return json({ ok: false, error: "bad_args" }, 400);
 
     const pending = JSON.parse((await env.GRAVE_KV.get("pending")) || "[]");
+    let entry;
+    if (action === "remove") {
+      const approved = JSON.parse((await env.GRAVE_KV.get("approved")) || "[]");
+      const aidx = approved.findIndex(e => e.id === id || (e.names.join() === String(body.names || "")));
+      if (aidx === -1) return json({ ok: false, error: "not_found" }, 404);
+      entry = approved.splice(aidx, 1)[0];
+      await env.GRAVE_KV.put("approved", JSON.stringify(approved));
+      return json({ ok: true, action, entry });
+    }
     const idx = pending.findIndex(e => e.id === id);
     if (idx === -1) return json({ ok: false, error: "not_found" }, 404);
-    const [entry] = pending.splice(idx, 1);
+    const entry2 = pending.splice(idx, 1)[0];
 
     if (action === "approve") {
       const approved = JSON.parse((await env.GRAVE_KV.get("approved")) || "[]");
-      approved.push({ names: entry.names, by: entry.by, at: entry.at });
+      approved.push({ names: entry2.names, by: entry2.by, at: entry2.at });
       await env.GRAVE_KV.put("approved", JSON.stringify(approved));
     }
     await env.GRAVE_KV.put("pending", JSON.stringify(pending));
-    return json({ ok: true, action, entry });
+    return json({ ok: true, action, entry: entry2 });
   }
 
   return json({ ok: false, error: "method" }, 405);
