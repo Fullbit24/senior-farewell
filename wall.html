@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Wall</title>
+<style>
+:root{
+  --bg:#0a0908; --ink:#cfc4b4; --dim:#6f675c; --blood:#7a1f1f; --bone:#d8cdbb;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-text-size-adjust:100%}
+html,body{height:100%}
+body{
+  font-family:Georgia,'Times New Roman',serif;
+  background:var(--bg); color:var(--ink);
+  min-height:100vh; min-height:100dvh;
+  padding:calc(var(--safe-t) + 14px) 14px calc(var(--safe-b) + 24px);
+  overflow-x:hidden;
+}
+#topbar{position:fixed;top:0;left:0;right:0;z-index:50;
+  padding:calc(var(--safe-t) + 10px) 14px 10px;
+  background:linear-gradient(180deg,rgba(10,9,8,.96) 60%,rgba(10,9,8,0));
+  pointer-events:none}
+#topbar a{pointer-events:auto;color:var(--dim);text-decoration:none;font-style:italic;font-size:15px}
+#topbar a:hover{color:var(--bone)}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font-size:clamp(20px,4.5vw,30px);text-align:center;font-weight:normal;
+  letter-spacing:.35em;text-transform:uppercase;color:var(--bone)}
+.sub{text-align:center;color:var(--dim);font-style:italic;font-size:14px}
+
+/* the tilted scene — perspective box */
+#persp{perspective:1200px;width:100%}
+#scene{
+  position:relative;width:100%;border-radius:4px;overflow:hidden;
+  border:1px solid #2a251f;background:#000;
+  transform:rotateZ(-2.2deg) rotateX(3deg);
+  box-shadow:0 18px 40px rgba(0,0,0,.8),0 0 0 1px #1c1815;
+}
+#scene img{display:block;width:100%;height:auto;filter:contrast(1.05) saturate(.85) brightness(.92)}
+.cap-guy{position:absolute; right:6%; top:4%;
+  font-size:clamp(13px,3.2vw,24px); font-weight:normal; color:var(--bone);
+  text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.9); white-space:nowrap;
+  letter-spacing:.25em}
+/* stone panel */
+#panel{position:absolute; left:14%; top:14%; width:29%; height:46%;
+  display:flex; flex-direction:column; overflow:hidden; border-radius:6px;
+  background:rgba(28,26,24,.62)}
+#names{flex:1; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#8a7f6e rgba(0,0,0,0);
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  padding:9px 11px; color:#0c0b0a; font-weight:bold;
+  font-size:clamp(9px,1.9vw,15px); line-height:1.95;
+  text-shadow:0 0 1px rgba(216,205,187,.85)}
+#names::-webkit-scrollbar{width:9px}
+#names::-webkit-scrollbar-track{background:rgba(0,0,0,.25)}
+#names::-webkit-scrollbar-thumb{background:#9a8f7d;border-radius:0}
+.nm{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.nm::before{content:'✝';font-size:.72em;flex:0 0 auto;color:#3b352e}
+.cap-stone{position:absolute; left:14%; top:61%; width:29%;
+  font-size:clamp(8px,1.9vw,14px); color:#ded2be;
+  text-shadow:0 1px 3px #000; text-align:center; letter-spacing:.12em;
+  background:rgba(0,0,0,.38); padding:6px 2px}
+#scrollhint{text-align:center;color:var(--dim);font-style:italic;font-size:13px;min-height:18px}
+
+.recent{border-top:1px solid #241f1a;border-bottom:1px solid #241f1a;padding:14px 2px}
+.recent h2{font-size:13px;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:12px;font-weight:normal}
+.item{display:flex;gap:10px;align-items:baseline;padding:9px 0;
+  border-bottom:1px dotted #241f1a;font-size:14px;flex-wrap:wrap}
+.item:last-child{border-bottom:none}
+.item .nm2{color:var(--bone);overflow-wrap:anywhere}
+.item .who{color:#8a5a5a;font-style:italic}
+.item .when{color:var(--dim);font-size:12px;margin-left:auto;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+
+#cta{position:fixed;right:16px;bottom:calc(var(--safe-b) + 16px);z-index:50}
+#cta a{display:inline-block;padding:12px 22px;border:1px solid var(--blood);
+  color:var(--bone);font-size:15px;letter-spacing:.2em;
+  text-decoration:none;background:rgba(20,16,14,.9)}
+#cta a:hover{background:var(--blood)}
+</style>
+</head>
+<body>
+
+<div id="topbar"><a href="/">← back</a></div>
+
+<main>
+  <h1>In Memoriam</h1>
+  <p class="sub">read every name. they were here.</p>
+
+  <div id="persp">
+    <div id="scene">
+      <img src="/template.png" alt="">
+      <div class="cap-guy">GR&nbsp;11</div>
+      <div id="panel"><div id="names"></div></div>
+      <div class="cap-stone">SENIORS WHO<br>WILL BE MISSED</div>
+    </div>
+  </div>
+  <div id="scrollhint">…</div>
+
+  <div class="recent">
+    <h2>Newest offerings</h2>
+    <div id="feed"></div>
+  </div>
+</main>
+
+<div id="cta"><a href="/">+ ADD A NAME</a></div>
+
+<script>
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=t=>{try{return new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+
+fetch('/api/names').then(r=>r.json()).then(d=>{
+  const entries=(d.entries||[]);
+  const counts={};
+  for(const e of entries) for(const n of e.names) counts[n]=(counts[n]||0)+1;
+  const uniq=[...Object.keys(counts)].sort((a,b)=>a.localeCompare(b));
+  const el=document.getElementById('names');
+  el.innerHTML = uniq.map(n=>'<div class="nm">'+esc(n)+(counts[n]>1?' ×'+counts[n]:'')+'</div>').join('')
+    || '<div class="nm">the first name goes here</div>';
+  if(el.scrollHeight>el.clientHeight+4){
+    document.getElementById('scrollhint').textContent='scroll the stone — '+uniq.length+' souls rest here';
+  } else {
+    document.getElementById('scrollhint').textContent=uniq.length+' souls rest here';
+  }
+  const feed=entries.map(e=>{
+    const who = e.by==='anonymous' ? '<span class="who">anonymous</span>' : '<span class="who">'+esc(e.by)+'</span>';
+    return '<div class="item"><span class="nm2">'+e.names.map(esc).join(', ')+'</span> '+who+
+      '<span class="when">'+fmt(e.at)+'</span></div>';
+  }).join('');
+  document.getElementById('feed').innerHTML = feed || '<div class="item"><span class="nm2">the stone is blank. for now.</span></div>';
+}).catch(()=>{
+  document.getElementById('names').innerHTML='<div class="nm">…</div>';
+});
+</script>
+</body>
+</html>

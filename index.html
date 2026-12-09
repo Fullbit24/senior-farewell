@@ -3,182 +3,176 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Six Feet Under — Class of '26</title>
-<meta name="description" content="A memorial for the seniors we'll miss.">
+<title>Our Memory Wall 🎀</title>
+<meta name="description" content="a little memory wall for the people we'll miss">
 <style>
 :root{
-  --bg:#0d0d10; --card:#17171c; --ink:#f2ede4; --mut:#9a938a;
-  --accent:#c0392b; --stone:#8d8d90;
+  --pink:#ffb7d5; --lilac:#d9c2ff; --peach:#ffe0c7; --deep:#7a4a6f;
+  --ink:#5c4457; --card:#fff6fb;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-text-size-adjust:100%}
 html,body{height:100%}
 body{
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  background:var(--bg); color:var(--ink);
+  font-family:"Comic Sans MS","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,sans-serif;
+  color:var(--ink);
   min-height:100vh; min-height:100dvh;
-  padding:calc(var(--safe-t) + 12px) 12px calc(var(--safe-b) + 90px);
+  padding:calc(var(--safe-t) + 14px) 14px calc(var(--safe-b) + 100px);
   overflow-x:hidden;
+  background:
+    radial-gradient(circle at 12% 22%, var(--pink) 2.6px, transparent 3px),
+    radial-gradient(circle at 62% 12%, var(--lilac) 2.2px, transparent 2.6px),
+    radial-gradient(circle at 87% 42%, var(--peach) 2.6px, transparent 3px),
+    radial-gradient(circle at 32% 68%, var(--lilac) 2.2px, transparent 2.6px),
+    radial-gradient(circle at 77% 82%, var(--pink) 2.6px, transparent 3px),
+    radial-gradient(circle at 8% 88%, var(--peach) 2.2px, transparent 2.6px),
+    linear-gradient(180deg,#fff0f7,#f3ecff 60%,#fff4ec);
+  background-size:90px 90px,70px 70px,110px 110px,95px 95px,85px 85px,105px 105px,auto;
 }
-/* top-left nav — always visible */
 #topbar{position:fixed;top:0;left:0;right:0;z-index:50;
   padding:calc(var(--safe-t) + 10px) 14px 10px;
-  display:flex;gap:10px;align-items:center;
-  background:linear-gradient(180deg,rgba(13,13,16,.95) 60%,rgba(13,13,16,0));
+  display:flex;justify-content:flex-end;
+  background:linear-gradient(180deg,rgba(255,240,247,.95) 60%,rgba(255,240,247,0));
   pointer-events:none}
 #topbar a{pointer-events:auto}
-.navbtn{
-  display:inline-block;padding:10px 16px;border-radius:10px;
-  background:var(--card);border:1px solid #2c2c33;color:var(--ink);
-  text-decoration:none;font-weight:600;font-size:15px;
-  box-shadow:0 2px 8px rgba(0,0,0,.4);
-}
+.navbtn{display:inline-block;padding:10px 16px;border-radius:999px;
+  background:#fff;border:2px solid var(--pink);color:var(--deep);
+  text-decoration:none;font-weight:800;font-size:15px;
+  box-shadow:0 3px 10px rgba(214,120,170,.25)}
 .navbtn:active{transform:translateY(1px)}
-
-main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-
-/* the photo setup */
-#scene{position:relative;width:100%;border-radius:14px;overflow:hidden;
-  border:1px solid #2c2c33;background:#000}
-#scene img{display:block;width:100%;height:auto}
-/* caption above the guy's head (right side of photo) */
-.cap-guy{
-  position:absolute; right:6%; top:4%;
-  font-size:clamp(14px,3.4vw,26px); font-weight:800; color:var(--ink);
-  text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.8);
-  white-space:nowrap;
-}
-/* caption under the list on the stone */
-.cap-stone{
-  position:absolute; left:16%; top:55%; width:24%;
-  font-size:clamp(8px,1.9vw,14px); font-weight:700; color:#f5f0e6;
-  text-shadow:0 1px 4px #000; text-align:center;
-  background:rgba(0,0,0,.25); border-radius:6px; padding:4px 2px;
-}
-@media (max-width:480px){ .cap-stone{left:14%;top:56%;width:26%} }
-
-h1{font-size:clamp(22px,5vw,32px);text-align:center;margin-top:4px}
-.sub{color:var(--mut);text-align:center;font-size:15px}
-
-/* form card */
-#card{background:var(--card);border:1px solid #2c2c33;border-radius:14px;padding:16px}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:clamp(26px,6vw,40px);text-align:center;margin-top:18px;color:var(--deep);
+  text-shadow:2px 2px 0 #fff}
+.sub{text-align:center;font-size:15px;color:#9a7f94}
+h1 .h{display:inline-block;transform:rotate(-6deg)}
+#ribbon{display:flex;justify-content:center;gap:8px;font-size:22px}
+#card{
+  background:var(--card);border:3px solid var(--pink);border-radius:26px;
+  padding:20px 18px;box-shadow:0 8px 0 var(--lilac),0 14px 24px rgba(214,120,170,.25);
+  position:relative}
+#card::before{content:'🎀';position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+  font-size:26px}
 .row{display:flex;gap:8px;margin-bottom:10px}
 .row input[type=text]{
-  flex:1;min-width:0;padding:12px 14px;border-radius:10px;
-  border:1px solid #3a3a42;background:#0f0f13;color:var(--ink);font-size:16px}
-.addbtn{width:46px;flex:0 0 46px;border-radius:10px;border:1px solid #3a3a42;
-  background:#22222a;color:var(--ink);font-size:24px;font-weight:700;cursor:pointer}
-.addbtn:active{transform:scale(.96)}
-.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0;color:var(--mut);font-size:14px}
-.who input{accent-color:var(--accent);width:18px;height:18px}
-#nameYour{transition:opacity .3s}
-#go{
-  width:100%;padding:14px;border-radius:12px;border:none;
-  background:var(--accent);color:#fff;font-size:17px;font-weight:800;
-  cursor:pointer;letter-spacing:.5px}
-#go:disabled{opacity:.45;cursor:not-allowed}
-#msg{text-align:center;font-size:14px;color:var(--mut);min-height:20px;margin-top:8px}
-#msg.ok{color:#7dc98a}
-.dupe{color:#e6b35a;font-size:13px;margin:-4px 0 10px}
+  flex:1;min-width:0;padding:13px 16px;border-radius:999px;
+  border:2px solid #f3cfe0;background:#fff;color:var(--ink);font-size:16px}
+.row input:focus{outline:none;border-color:var(--deep)}
+.addbtn{width:46px;flex:0 0 46px;border-radius:50%;border:2px solid var(--pink);
+  background:#fff;color:var(--deep);font-size:24px;font-weight:800;cursor:pointer;
+  box-shadow:0 3px 0 var(--pink)}
+.addbtn:active{transform:scale(.94)}
+#nameYour{width:100%;padding:13px 16px;border-radius:999px;
+  border:2px solid #f3cfe0;background:#fff;color:var(--ink);font-size:16px;
+  margin:4px 0 12px}
+#nameYour:focus{outline:none;border-color:var(--deep)}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 14px;font-size:14px;color:#9a7f94}
+.who input{accent-color:#e879b5;width:18px;height:18px}
+#go{width:100%;padding:15px;border-radius:999px;border:3px solid #fff;
+  background:linear-gradient(135deg,#ff9cc7,#c79bff);color:#fff;
+  font-size:18px;font-weight:800;cursor:pointer;
+  box-shadow:0 6px 0 #d474ab;letter-spacing:.5px;
+  text-shadow:1px 1px 0 rgba(0,0,0,.15)}
+#go:active{transform:translateY(3px);box-shadow:0 3px 0 #d474ab}
+#go:disabled{opacity:.5;cursor:not-allowed}
+#msg{text-align:center;font-size:14px;color:#9a7f94;min-height:20px;margin-top:10px}
+#msg.ok{color:#5fae7c}
+#msg.err{color:#d06a6a}
+.dupe{color:#c98d3f;font-size:13px;margin:-4px 0 10px;text-align:center}
+footer{text-align:center;font-size:13px;color:#b79aae}
 </style>
 </head>
 <body>
 
 <div id="topbar">
-  <a class="navbtn" href="grave.html">🪦 check out the grave</a>
+  <a class="navbtn" href="/wall">💫 see the wall</a>
 </div>
 
 <main>
-  <div id="scene">
-    <img src="template.png" alt="a guy posing at a grave">
-    <div class="cap-guy">GR&nbsp;11</div>
-    <div class="cap-stone">seniors who<br>will be missed</div>
-  </div>
-
-  <h1>Who will you miss?</h1>
-  <p class="sub">Light a candle. Leave a name. They'll never know… probably.</p>
+  <div id="ribbon"><span>🎀</span><span>💗</span><span>✨</span><span>🌸</span><span>🎀</span></div>
+  <h1>our little <span class="h">memory</span> wall</h1>
+  <p class="sub">for the people who made this year what it was 💗</p>
 
   <div id="card">
     <div id="rows">
       <div class="row">
-        <input type="text" maxlength="60" placeholder="Name of a senior" autocomplete="off">
+        <input type="text" maxlength="60" placeholder="a name to remember…" autocomplete="off">
         <button class="addbtn" title="add another" aria-label="add another">+</button>
       </div>
     </div>
     <p class="dupe" id="dupeMsg" hidden></p>
+    <input type="text" id="nameYour" maxlength="40" placeholder="from (your name)" autocomplete="off">
     <div class="who">
       <input type="checkbox" id="anon">
-      <label for="anon">Go anonymous</label>
-      <span id="howmany" style="margin-left:auto"></span>
+      <label for="anon">pin it anonymously 🕊</label>
     </div>
-    <button id="go">Rest In Peace ✝</button>
+    <button id="go">pin to the wall ✨</button>
     <p id="msg"></p>
   </div>
+
+  <footer>made with 💗 by gr11 · they'll see this, don't worry</footer>
 </main>
 
 <script>
 const rows=document.getElementById('rows'), go=document.getElementById('go'),
 msg=document.getElementById('msg'), dupeMsg=document.getElementById('dupeMsg'),
-anon=document.getElementById('anon'), nameYour=document.createElement('input');
+anon=document.getElementById('anon'), nameYour=document.getElementById('nameYour');
 
-// your-name box sits under the name rows
-nameYour.type='text'; nameYour.maxLength=40; nameYour.placeholder='Your name';
-nameYour.autocomplete='off';
-nameYour.id='nameYour';
-nameYour.style.cssText='width:100%;padding:12px 14px;border-radius:10px;border:1px solid #3a3a42;background:#0f0f13;color:var(--ink);font-size:16px;margin-bottom:12px';
-document.querySelector('.who').before(nameYour);
-
-function addRow(){
-  const d=document.createElement('div'); d.className='row';
-  d.innerHTML='<input type="text" maxlength="60" placeholder="Name of a senior" autocomplete="off"><button class="addbtn" aria-label="add another">+</button>';
-  rows.appendChild(d);
-}
 rows.addEventListener('click',e=>{
-  if(e.target.classList.contains('addbtn')) addRow();
+  if(e.target.classList.contains('addbtn')){
+    const d=document.createElement('div'); d.className='row';
+    d.innerHTML='<input type="text" maxlength="60" placeholder="a name to remember…" autocomplete="off"><button class="addbtn" aria-label="add another">+</button>';
+    d.querySelector('input').focus();
+    rows.appendChild(d);
+  }
 });
-
-// how many times names have appeared (dedupe meter)
-const countsUrl='counts.json';
-fetch(countsUrl).then(r=>r.ok?r.json():{}).then(c=>{
-  const n=Object.values(c).reduce((a,b)=>a+b,0);
-  document.getElementById('howmany').textContent = n? n+' names rest here':'';
-}).catch(()=>{});
 
 const LOCK='sg_submit';
 function locked(){ const t=localStorage.getItem(LOCK); return t && Date.now()-t < 30000; }
 
-go.addEventListener('click',()=>{
-  const names=[...rows.querySelectorAll('input')]
-    .map(i=>i.value.trim()).filter(Boolean);
-  if(!names.length){ msg.textContent='at least ONE name, choom.'; return; }
+go.addEventListener('click',async ()=>{
+  const names=[...rows.querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
+  if(!names.length){ msg.textContent='write at least one name 🥺'; msg.className='err'; return; }
   const seen=new Set(), dupes=[];
-  for(const n of names){
-    const k=n.toLowerCase();
-    if(seen.has(k)) dupes.push(n);
-    seen.add(k);
-  }
+  for(const n of names){ const k=n.toLowerCase(); if(seen.has(k)) dupes.push(n); seen.add(k); }
   if(dupes.length){
     dupeMsg.hidden=false;
-    dupeMsg.textContent='they already died once in this form: '+dupes.join(', ');
+    dupeMsg.textContent='you already wrote: '+dupes.join(', ');
     return;
   }
   dupeMsg.hidden=true;
-  if(locked()){
-    msg.textContent='the ground needs 30 seconds to settle. try again in a moment.';
-    return;
+  if(locked()){ msg.textContent='one moment… 30s between pins 💗'; msg.className='err'; return; }
+
+  const by = anon.checked ? 'anonymous' : (nameYour.value.trim()||'anonymous');
+  go.disabled=true; msg.textContent='pinning it up…'; msg.className='';
+  try{
+    const r=await fetch('/api/names',{
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body:JSON.stringify({names,by})
+    });
+    const d=await r.json().catch(()=>({}));
+    if(d.ok){
+      localStorage.setItem(LOCK,Date.now());
+      msg.textContent="pinned! their names are in good hands 🎀"; msg.className='ok';
+      [...rows.querySelectorAll('input')].forEach(i=>i.value='');
+      nameYour.value='';
+    } else if(d.error==='cooldown'){
+      msg.textContent='give it '+Math.ceil(d.wait||30)+'s, then try again 🌸';
+      msg.className='err';
+    } else if(d.error==='rate_limited'){
+      msg.textContent="you've pinned enough for this hour, sweetie 💗";
+      msg.className='err';
+    } else {
+      msg.textContent="oh no, that didn't pin. one more try? 🥺";
+      msg.className='err';
+    }
+  }catch(e){
+    msg.textContent="the wind took that one. try again?";
+    msg.className='err';
   }
-  const who = anon.checked ? 'anonymous' : (nameYour.value.trim()||'anonymous');
-  const ts = new Date().toISOString();
-  const body = 'names: '+names.join(' | ')+'\nby: '+who+'\nat: '+ts;
-  const url = 'https://github.com/Fullbit24/senior-grave/issues/new'
-    + '?title=' + encodeURIComponent(' RIP: '+names.slice(0,3).join(', ')+(names.length>3?' +'+(names.length-3):''))
-    + '&body=' + encodeURIComponent(body);
-  localStorage.setItem(LOCK, Date.now());
-  msg.textContent='opening the gates…';
-  window.location.href=url;
+  go.disabled=false;
 });
-// show your-name only if not anon
 anon.addEventListener('change',()=>{ nameYour.style.opacity=anon.checked?'.35':'1'; });
 </script>
 </body>

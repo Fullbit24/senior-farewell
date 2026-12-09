@@ -1,0 +1,6 @@
+name = "senior-grave"
+pages_build_output_dir = "."
+
+[[kv_namespaces]]
+binding = "GRAVE_KV"
+id = "9fd772b942674ad1be36239a54a8a5cb"

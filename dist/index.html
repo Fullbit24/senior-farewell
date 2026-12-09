@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Our Memory Wall 🎀</title>
+<meta name="description" content="a little memory wall for the people we'll miss">
+<style>
+:root{
+  --pink:#ffb7d5; --lilac:#d9c2ff; --peach:#ffe0c7; --deep:#7a4a6f;
+  --ink:#5c4457; --card:#fff6fb;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-text-size-adjust:100%}
+html,body{height:100%}
+body{
+  font-family:"Comic Sans MS","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,sans-serif;
+  color:var(--ink);
+  min-height:100vh; min-height:100dvh;
+  padding:calc(var(--safe-t) + 14px) 14px calc(var(--safe-b) + 100px);
+  overflow-x:hidden;
+  background:
+    radial-gradient(circle at 12% 22%, var(--pink) 2.6px, transparent 3px),
+    radial-gradient(circle at 62% 12%, var(--lilac) 2.2px, transparent 2.6px),
+    radial-gradient(circle at 87% 42%, var(--peach) 2.6px, transparent 3px),
+    radial-gradient(circle at 32% 68%, var(--lilac) 2.2px, transparent 2.6px),
+    radial-gradient(circle at 77% 82%, var(--pink) 2.6px, transparent 3px),
+    radial-gradient(circle at 8% 88%, var(--peach) 2.2px, transparent 2.6px),
+    linear-gradient(180deg,#fff0f7,#f3ecff 60%,#fff4ec);
+  background-size:90px 90px,70px 70px,110px 110px,95px 95px,85px 85px,105px 105px,auto;
+}
+#topbar{position:fixed;top:0;left:0;right:0;z-index:50;
+  padding:calc(var(--safe-t) + 10px) 14px 10px;
+  display:flex;justify-content:flex-end;
+  background:linear-gradient(180deg,rgba(255,240,247,.95) 60%,rgba(255,240,247,0));
+  pointer-events:none}
+#topbar a{pointer-events:auto}
+.navbtn{display:inline-block;padding:10px 16px;border-radius:999px;
+  background:#fff;border:2px solid var(--pink);color:var(--deep);
+  text-decoration:none;font-weight:800;font-size:15px;
+  box-shadow:0 3px 10px rgba(214,120,170,.25)}
+.navbtn:active{transform:translateY(1px)}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:clamp(26px,6vw,40px);text-align:center;margin-top:18px;color:var(--deep);
+  text-shadow:2px 2px 0 #fff}
+.sub{text-align:center;font-size:15px;color:#9a7f94}
+h1 .h{display:inline-block;transform:rotate(-6deg)}
+#ribbon{display:flex;justify-content:center;gap:8px;font-size:22px}
+#card{
+  background:var(--card);border:3px solid var(--pink);border-radius:26px;
+  padding:20px 18px;box-shadow:0 8px 0 var(--lilac),0 14px 24px rgba(214,120,170,.25);
+  position:relative}
+#card::before{content:'🎀';position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+  font-size:26px}
+.row{display:flex;gap:8px;margin-bottom:10px}
+.row input[type=text]{
+  flex:1;min-width:0;padding:13px 16px;border-radius:999px;
+  border:2px solid #f3cfe0;background:#fff;color:var(--ink);font-size:16px}
+.row input:focus{outline:none;border-color:var(--deep)}
+.addbtn{width:46px;flex:0 0 46px;border-radius:50%;border:2px solid var(--pink);
+  background:#fff;color:var(--deep);font-size:24px;font-weight:800;cursor:pointer;
+  box-shadow:0 3px 0 var(--pink)}
+.addbtn:active{transform:scale(.94)}
+#nameYour{width:100%;padding:13px 16px;border-radius:999px;
+  border:2px solid #f3cfe0;background:#fff;color:var(--ink);font-size:16px;
+  margin:4px 0 12px}
+#nameYour:focus{outline:none;border-color:var(--deep)}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 14px;font-size:14px;color:#9a7f94}
+.who input{accent-color:#e879b5;width:18px;height:18px}
+#go{width:100%;padding:15px;border-radius:999px;border:3px solid #fff;
+  background:linear-gradient(135deg,#ff9cc7,#c79bff);color:#fff;
+  font-size:18px;font-weight:800;cursor:pointer;
+  box-shadow:0 6px 0 #d474ab;letter-spacing:.5px;
+  text-shadow:1px 1px 0 rgba(0,0,0,.15)}
+#go:active{transform:translateY(3px);box-shadow:0 3px 0 #d474ab}
+#go:disabled{opacity:.5;cursor:not-allowed}
+#msg{text-align:center;font-size:14px;color:#9a7f94;min-height:20px;margin-top:10px}
+#msg.ok{color:#5fae7c}
+#msg.err{color:#d06a6a}
+.dupe{color:#c98d3f;font-size:13px;margin:-4px 0 10px;text-align:center}
+footer{text-align:center;font-size:13px;color:#b79aae}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <a class="navbtn" href="/wall">💫 see the wall</a>
+</div>
+
+<main>
+  <div id="ribbon"><span>🎀</span><span>💗</span><span>✨</span><span>🌸</span><span>🎀</span></div>
+  <h1>our little <span class="h">memory</span> wall</h1>
+  <p class="sub">for the people who made this year what it was 💗</p>
+
+  <div id="card">
+    <div id="rows">
+      <div class="row">
+        <input type="text" maxlength="60" placeholder="a name to remember…" autocomplete="off">
+        <button class="addbtn" title="add another" aria-label="add another">+</button>
+      </div>
+    </div>
+    <p class="dupe" id="dupeMsg" hidden></p>
+    <input type="text" id="nameYour" maxlength="40" placeholder="from (your name)" autocomplete="off">
+    <div class="who">
+      <input type="checkbox" id="anon">
+      <label for="anon">pin it anonymously 🕊</label>
+    </div>
+    <button id="go">pin to the wall ✨</button>
+    <p id="msg"></p>
+  </div>
+
+  <footer>made with 💗 by gr11 · they'll see this, don't worry</footer>
+</main>
+
+<script>
+const rows=document.getElementById('rows'), go=document.getElementById('go'),
+msg=document.getElementById('msg'), dupeMsg=document.getElementById('dupeMsg'),
+anon=document.getElementById('anon'), nameYour=document.getElementById('nameYour');
+
+rows.addEventListener('click',e=>{
+  if(e.target.classList.contains('addbtn')){
+    const d=document.createElement('div'); d.className='row';
+    d.innerHTML='<input type="text" maxlength="60" placeholder="a name to remember…" autocomplete="off"><button class="addbtn" aria-label="add another">+</button>';
+    d.querySelector('input').focus();
+    rows.appendChild(d);
+  }
+});
+
+const LOCK='sg_submit';
+function locked(){ const t=localStorage.getItem(LOCK); return t && Date.now()-t < 30000; }
+
+go.addEventListener('click',async ()=>{
+  const names=[...rows.querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
+  if(!names.length){ msg.textContent='write at least one name 🥺'; msg.className='err'; return; }
+  const seen=new Set(), dupes=[];
+  for(const n of names){ const k=n.toLowerCase(); if(seen.has(k)) dupes.push(n); seen.add(k); }
+  if(dupes.length){
+    dupeMsg.hidden=false;
+    dupeMsg.textContent='you already wrote: '+dupes.join(', ');
+    return;
+  }
+  dupeMsg.hidden=true;
+  if(locked()){ msg.textContent='one moment… 30s between pins 💗'; msg.className='err'; return; }
+
+  const by = anon.checked ? 'anonymous' : (nameYour.value.trim()||'anonymous');
+  go.disabled=true; msg.textContent='pinning it up…'; msg.className='';
+  try{
+    const r=await fetch('/api/names',{
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body:JSON.stringify({names,by})
+    });
+    const d=await r.json().catch(()=>({}));
+    if(d.ok){
+      localStorage.setItem(LOCK,Date.now());
+      msg.textContent="pinned! their names are in good hands 🎀"; msg.className='ok';
+      [...rows.querySelectorAll('input')].forEach(i=>i.value='');
+      nameYour.value='';
+    } else if(d.error==='cooldown'){
+      msg.textContent='give it '+Math.ceil(d.wait||30)+'s, then try again 🌸';
+      msg.className='err';
+    } else if(d.error==='rate_limited'){
+      msg.textContent="you've pinned enough for this hour, sweetie 💗";
+      msg.className='err';
+    } else {
+      msg.textContent="oh no, that didn't pin. one more try? 🥺";
+      msg.className='err';
+    }
+  }catch(e){
+    msg.textContent="the wind took that one. try again?";
+    msg.className='err';
+  }
+  go.disabled=false;
+});
+anon.addEventListener('change',()=>{ nameYour.style.opacity=anon.checked?'.35':'1'; });
+</script>
+</body>
+</html>

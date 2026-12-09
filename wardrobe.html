@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Wardrobe</title>
+<style>
+:root{
+  --bg:#0d0d10; --card:#17171c; --ink:#f2ede4; --mut:#9a938a;
+  --accent:#c0392b; --ok:#7dc98a;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--ink);
+  min-height:100vh; min-height:100dvh;
+  padding:calc(var(--safe-t) + 16px) 14px calc(var(--safe-b) + 16px);
+}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+#key{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #3a3a42;
+  background:#0f0f13;color:var(--ink);font-size:16px}
+button{padding:10px 16px;border-radius:10px;border:none;background:var(--accent);
+  color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+button.ghost{background:#22222a;border:1px solid #3a3a42}
+.item{background:var(--card);border:1px solid #2c2c33;border-radius:12px;padding:12px 14px}
+.item .names{font-weight:700;overflow-wrap:anywhere}
+.item .meta{color:var(--mut);font-size:12px;margin-top:4px}
+.item .acts{display:flex;gap:8px;margin-top:10px}
+.item .acts button{padding:8px 14px;font-size:13px}
+.item .acts .ok{background:var(--ok);color:#0b0b0c}
+h2{font-size:15px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <h2>Wardrobe keys 🔑</h2>
+  <input type="password" id="key" placeholder="mod key" autocomplete="off">
+  <div style="display:flex;gap:8px">
+    <button onclick="load()">Load queue</button>
+    <button class="ghost" onclick="loadApproved()">Check wall count</button>
+  </div>
+  <div id="out"></div>
+</main>
+<script>
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=t=>{try{return new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+const K=()=>document.getElementById('key').value.trim();
+async function load(){
+  const out=document.getElementById('out'); out.innerHTML='<h2>loading…</h2>';
+  const r=await fetch('/api/mod',{headers:{'X-Mod-Key':K()}});
+  const d=await r.json();
+  if(!d.ok){ out.innerHTML='<h2>nope. wrong key.</h2>'; return; }
+  out.innerHTML = d.pending.length ? d.pending.map(e=>`
+    <div class="item">
+      <div class="names">${e.names.map(esc).join(', ')}</div>
+      <div class="meta">by ${esc(e.by)} · ${fmt(e.at)} · ip ${esc(e.ip||'?')}</div>
+      <div class="acts">
+        <button class="ok" onclick="act('${e.id}','approve')">Approve ✝</button>
+        <button class="ghost" onclick="act('${e.id}','reject')">Reject</button>
+      </div>
+    </div>`).join('') : '<h2>queue empty. quiet graveyard. 🕯</h2>';
+}
+async function loadApproved(){
+  const r=await fetch('/api/names'); const d=await r.json();
+  document.getElementById('out').innerHTML='<h2>'+ (d.entries||[]).length +' entries approved</h2>';
+}
+async function act(id,action){
+  const r=await fetch('/api/mod',{
+    method:'POST',headers:{'content-type':'application/json','X-Mod-Key':K()},
+    body:JSON.stringify({id,action})
+  });
+  const d=await r.json();
+  if(d.ok) load(); else alert('failed: '+(d.error||r.status));
+}
+</script>
+</body>
+</html>
