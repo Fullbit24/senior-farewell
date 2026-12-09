@@ -31,6 +31,7 @@ button.ghost{background:#22222a;border:1px solid #3a3a42}
 .item .acts button{padding:8px 14px;font-size:13px}
 .item .acts .ok{background:var(--ok);color:#0b0b0c}
 h2{font-size:15px;color:var(--mut)}
+section{display:flex;flex-direction:column;gap:10px}
 </style>
 </head>
 <body>
@@ -38,15 +39,16 @@ h2{font-size:15px;color:var(--mut)}
   <h2>Wardrobe keys 🔑</h2>
   <input type="password" id="key" placeholder="mod key" autocomplete="off">
   <div style="display:flex;gap:8px">
-    <button onclick="load()">Load queue</button>
-    <button class="ghost" onclick="loadApproved()">Check wall count</button>
+    <button onclick="load()">Queue</button>
+    <button class="ghost" onclick="loadApproved()">The wall</button>
   </div>
-  <div id="out"></div>
+  <section id="out"></section>
 </main>
 <script>
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const fmt=t=>{try{return new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 const K=()=>document.getElementById('key').value.trim();
+
 async function load(){
   const out=document.getElementById('out'); out.innerHTML='<h2>loading…</h2>';
   const r=await fetch('/api/mod',{headers:{'X-Mod-Key':K()}});
@@ -62,10 +64,26 @@ async function load(){
       </div>
     </div>`).join('') : '<h2>queue empty. quiet graveyard. 🕯</h2>';
 }
+
 async function loadApproved(){
-  const r=await fetch('/api/names'); const d=await r.json();
-  document.getElementById('out').innerHTML='<h2>'+ (d.entries||[]).length +' entries approved</h2>';
+  const out=document.getElementById('out'); out.innerHTML='<h2>loading…</h2>';
+  const r=await fetch('/api/mod',{headers:{'X-Mod-Key':K()}});
+  const d=await r.json();
+  if(!d.ok){ out.innerHTML='<h2>nope. wrong key.</h2>'; return; }
+  const wall=((await (await fetch('/api/names')).json()).entries)||[]; // newest-first
+  out.innerHTML = wall.length ? wall.map(e=>{
+    const joined=e.names.join(', ');
+    return `
+    <div class="item">
+      <div class="names">${e.names.map(esc).join(', ')}</div>
+      <div class="meta">by ${esc(e.by)} · ${fmt(e.at)}</div>
+      <div class="acts">
+        <button class="ghost" onclick="removeEntry('${esc(joined).replace(/'/g,"\\'")}')">Remove from wall</button>
+      </div>
+    </div>`;
+  }).join('') : '<h2>the wall is empty.</h2>';
 }
+
 async function act(id,action){
   const r=await fetch('/api/mod',{
     method:'POST',headers:{'content-type':'application/json','X-Mod-Key':K()},
@@ -73,6 +91,15 @@ async function act(id,action){
   });
   const d=await r.json();
   if(d.ok) load(); else alert('failed: '+(d.error||r.status));
+}
+
+async function removeEntry(joined){
+  const r=await fetch('/api/mod',{
+    method:'POST',headers:{'content-type':'application/json','X-Mod-Key':K()},
+    body:JSON.stringify({id:'x',action:'remove',names:joined})
+  });
+  const d=await r.json();
+  if(d.ok) loadApproved(); else alert('failed: '+(d.error||r.status));
 }
 </script>
 </body>
