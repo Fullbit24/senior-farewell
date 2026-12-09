@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Calibrate</title>
+<style>
+:root{--ink:#eee;--mut:#999;--card:#17171c;--accent:#c0392b;
+  --safe-t: env(safe-area-inset-top, 0px);--safe-b: env(safe-area-inset-bottom, 0px)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#111;color:var(--ink);
+  padding:calc(var(--safe-t) + 14px) 14px calc(var(--safe-b) + 30px)}
+h1{font-size:18px;margin-bottom:6px}
+p{color:var(--mut);font-size:13px;margin-bottom:10px}
+.mode{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.mode button{padding:8px 14px;border-radius:999px;border:2px solid transparent;background:#222;color:#eee;font-weight:700;cursor:pointer}
+.mode button.on{border-color:var(--accent);background:#3a1512}
+#wrap{position:relative;width:100%;max-width:900px;margin:0 auto;user-select:none;touch-action:none}
+#foto{display:block;width:100%;height:auto}
+.punto{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+  background:rgba(192,57,43,.85);border:2px solid #fff;cursor:grab;touch-action:none;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.punto.leyenda{background:rgba(102,51,153,.85)}
+#salida{margin:14px auto 0;max-width:900px}
+textarea{width:100%;height:110px;background:#0a0a0a;color:#8f8;border:1px solid #333;border-radius:8px;
+  padding:10px;font-family:ui-monospace,monospace;font-size:12px}
+</style>
+</head>
+<body>
+<h1>Calibration — mark the corners</h1>
+<p>Choose what you are marking, drag each corner onto its place on the photo. The numbers below are what the code needs. Order: 1 top-left, 2 top-right, 3 bottom-right, 4 bottom-left.</p>
+<div class="mode">
+  <button id="bPlaca" class="on" onclick="modo('placa')">1 · inscription plate</button>
+  <button id="bLey" onclick="modo('leyenda')">2 · caption box below</button>
+  <button class="ghost" onclick="reset()">Reset</button>
+</div>
+<div id="wrap">
+  <img id="foto" src="template.png" alt="" draggable="false">
+</div>
+<div id="salida">
+  <textarea id="txt" readonly></textarea>
+  <p>Give these numbers back — they are fractions of the photo (0..1), independent of its displayed size.</p>
+</div>
+<script>
+const wrap=document.getElementById('wrap'), foto=document.getElementById('foto'), txt=document.getElementById('txt');
+const N=4;
+const puntos={placa:[],leyenda:[]};
+let modo_='placa';
+const COLORS={placa:'#c0392b',leyenda:'#663399'};
+
+function modo(m){
+  modo_=m;
+  document.getElementById('bPlaca').classList.toggle('on',m==='placa');
+  document.getElementById('bLey').classList.toggle('on',m==='leyenda');
+  render();
+}
+function reset(){ puntos.placa=[]; puntos.leyenda=[]; render(); salida(); }
+
+function frac(x,y){
+  const r=foto.getBoundingClientRect(), w=wrap.getBoundingClientRect();
+  return {
+    x: Math.min(1,Math.max(0,(x-w.left)/r.width)),
+    y: Math.min(1,Math.max(0,(y-w.top)/r.height)),
+  };
+}
+function drag(el, i){
+  el.addEventListener('pointerdown',ev=>{
+    ev.preventDefault(); el.setPointerCapture(ev.pointerId);
+    const mv=ev2=>{
+      const f=frac(ev2.clientX,ev2.clientY);
+      puntos[modo_][i]={x:+f.x.toFixed(4),y:+f.y.toFixed(4)};
+      render(); salida();
+    };
+    mv(ev);
+    el.onpointermove=mv;
+    el.onpointerup=()=>{ el.onpointermove=null; el.onpointerup=null; };
+  });
+}
+function render(){
+  wrap.querySelectorAll('.punto').forEach(e=>e.remove());
+  const pts=puntos[modo_];
+  for(let i=0;i<N;i++){
+    const p=pts[i]||seed(i);
+    const el=document.createElement('div');
+    el.className='punto'+(modo_==='leyenda'?' leyenda':'');
+    el.textContent=i+1;
+    el.style.left=(p.x*100)+'%'; el.style.top=(p.y*100)+'%';
+    drag(el,i);
+    wrap.appendChild(el);
+  }
+}
+function seed(i){
+  const base={placa:[.25,.3,.7,.6],leyenda:[.25,.68,.7,.76]}[modo_];
+  const pos=[[base[0],base[1]],[base[2],base[1]],[base[2],base[3]],[base[0],base[3]]][i];
+  return {x:pos[0],y:pos[1]};
+}
+function poly(pts){ return pts.map(p=>({x:+p.x.toFixed(4),y:+p.y.toFixed(4)})); }
+function salida(){
+  const p=poly(puntos.placa.length===4?puntos.placa:[seed(0),seed(1),seed(2),seed(3)].map((_,i)=>seed(i)));
+  const l=poly(puntos.leyenda.length===4?puntos.leyenda:[seed(0),seed(1),seed(2),seed(3)].map((_,i)=>seed(i)));
+  txt.value=JSON.stringify({
+    // x: fraction of image width, y: fraction of image height
+    placa:{x0:p[0].x,y0:p[0].y,x1:p[2].x,y1:p[2].y,esquinas:p},
+    leyenda:{x0:l[0].x,y0:l[0].y,x1:l[2].x,y1:l[2].y,esquinas:l},
+  },null,1);
+}
+window.addEventListener('resize',()=>{ render(); });
+render(); salida();
+</script>
+</body>
+</html>

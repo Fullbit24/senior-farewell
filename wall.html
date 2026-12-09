@@ -45,7 +45,7 @@ h1{font-size:clamp(20px,4.5vw,30px);text-align:center;font-weight:normal;
   text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.9); white-space:nowrap;
   letter-spacing:.25em}
 /* stone panel */
-#panel{position:absolute; left:14%; top:14%; width:29%; height:46%;
+#panel{position:absolute; left:23.5%; top:26%; width:49%; height:39%;
   display:flex; flex-direction:column; overflow:hidden; border-radius:6px;
   background:rgba(12,12,12,.72);
   transform:translateZ(14px) rotateZ(1.2deg); transform-style:preserve-3d;
@@ -54,14 +54,14 @@ h1{font-size:clamp(20px,4.5vw,30px);text-align:center;font-weight:normal;
   -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
   padding:10px 12px; font-weight:bold;
   font-size:clamp(17px,3.6vw,29px); line-height:1.95;
-  color:#e03131;
+  color:#c62828;
   text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 0 #000}
 #names::-webkit-scrollbar{width:9px}
 #names::-webkit-scrollbar-track{background:rgba(0,0,0,.25)}
 #names::-webkit-scrollbar-thumb{background:#8a8a8a;border-radius:0}
 .nm{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .nm::before{content:'✝';font-size:.72em;flex:0 0 auto;color:#000}
-.cap-stone{position:absolute; left:14%; top:61%; width:29%;
+.cap-stone{position:absolute; left:23.5%; top:67%; width:49%;
   font-size:clamp(14px,3vw,24px); color:#d8d8d8;
   text-shadow:0 1px 3px #000; text-align:center; letter-spacing:.12em;
   background:rgba(0,0,0,.5); padding:8px 3px;
@@ -111,6 +111,87 @@ h1{font-size:clamp(20px,4.5vw,30px);text-align:center;font-weight:normal;
 </main>
 
 <div id="cta"><a href="/">+ ADD A NAME</a></div>
+
+<script>
+// Tracería gótica procedural: arcos apuntados (ogee) generados por matemáticas.
+// Un arco apuntado son dos arcos de círculo que se cruzan en el vértice; la trama
+// se genera como SVG en runtime y se usa como fondo/marco. Nunca bloquea la UI:
+// va en capas de fondo con pointer-events:none.
+function arcoApuntado(x1, yBase, x2, yApex) {
+  // arco ogee: dos arcos de círculo que se cruzan en el vértice (x centro, yApex)
+  const cx = (x1 + x2) / 2, w = (x2 - x1) / 2;
+  const h = yBase - yApex;
+  const r = (w * w + h * h) / (2 * w); // radio por Pitágoras: pasa por springer y vértice
+  return `M ${x1} ${yBase} A ${r} ${r} 0 0 1 ${cx} ${yApex} A ${r} ${r} 0 0 1 ${x2} ${yBase}`;
+}
+function svgTrama() {
+  const w = 96, h = 128, trazo = '#161616';
+  // arco apuntado + mainel + cuatrifolio (círculo) dentro del arco
+  const arco = arcoApuntado(8, 108, 88, 24);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+  <g fill="none" stroke="${trazo}" stroke-width="1.2">
+    <path d="${arco}"/>
+    <path d="M 48 108 L 48 44"/>
+    <circle cx="48" cy="72" r="10"/>
+    <circle cx="48" cy="72" r="4"/>
+    <path d="${arcoApuntado(28, 108, 68, 64)}" stroke-width="0.8"/>
+    <path d="M 0 118 L 96 118" stroke-width="0.6"/>
+  </g></svg>`;
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+function svgMarco() {
+  // cenefa de arcos apuntados para el marco de página (border-image repetido)
+  const w = 44, h = 40, trazo = '#1d1d1d';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+  <g fill="none" stroke="${trazo}" stroke-width="1">
+    <path d="${arcoApuntado(4, 38, 40, 6)}"/>
+    <path d="M 22 38 L 22 18" stroke-width="0.7"/>
+    <path d="M 0 39 L 44 39" stroke-width="0.8"/>
+  </g></svg>`;
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+try {
+  const trama = svgTrama(), marco = svgMarco();
+  const st = document.createElement('style');
+  st.textContent = `
+    body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+      background-image:${trama};background-size:96px 128px}
+    #marco{position:fixed;inset:0;z-index:40;pointer-events:none;border:26px solid transparent;
+      border-image-source:${marco};border-image-slice:0 44 0 44;border-image-repeat:repeat;
+      border-top-width:0;border-bottom-width:0}
+  `;
+  document.head.appendChild(st);
+  const m = document.createElement('div'); m.id = 'marco'; document.body.appendChild(m);
+} catch (e) { /* la tracería es decorativa: si falla, la página sigue */ }
+</script>
+
+<script>
+// Marco gótico procedural: tres arcos apuntados entrelazados (púrpura/rojo/negro).
+// pointer-events:none + z-index negativo → nunca tapa ni bloquea la UI.
+function arcoApuntado(x1,yBase,x2,yApex){
+  const cx=(x1+x2)/2, w=(x2-x1)/2, h=yBase-yApex;
+  const r=(w*w+h*h)/(2*w);
+  return `M ${x1} ${yBase} A ${r} ${r} 0 0 1 ${cx} ${yApex} A ${r} ${r} 0 0 1 ${x2} ${yBase}`;
+}
+try{
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="46">
+  <g fill="none">
+    <path d="${arcoApuntado(2,44,38,4)}" stroke="#2a0f33" stroke-width="2.4"/>
+    <path d="${arcoApuntado(7,44,33,10)}" stroke="#4a1010" stroke-width="1.6"/>
+    <path d="${arcoApuntado(12,44,28,16)}" stroke="#12060a" stroke-width="1"/>
+    <path d="M 20 44 L 20 20" stroke="#1c0b10" stroke-width="0.8"/>
+    <circle cx="20" cy="26" r="3" stroke="#2a0f33" stroke-width="0.8"/>
+    <path d="M 0 45 L 40 45" stroke="#16060c" stroke-width="1"/>
+  </g></svg>`;
+  const st=document.createElement('style');
+  st.textContent=`#marco{position:fixed;inset:0;z-index:-1;pointer-events:none;
+    border:26px solid transparent;border-image-source:url("data:image/svg+xml,${encodeURIComponent(svg)}");
+    border-image-slice:0 40 0 40;border-image-repeat:repeat;
+    border-top-width:0;border-bottom-width:0}`;
+  document.head.appendChild(st);
+  const m=document.createElement('div');m.id='marco';document.body.appendChild(m);
+}catch(e){}
+</script>
 
 <script>
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
