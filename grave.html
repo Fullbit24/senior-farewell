@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Grave — Senior Memorial</title>
+<style>
+:root{
+  --bg:#0d0d10; --card:#17171c; --ink:#f2ede4; --mut:#9a938a;
+  --accent:#c0392b;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-text-size-adjust:100%}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--ink);
+  min-height:100vh; min-height:100dvh;
+  padding:calc(var(--safe-t) + 12px) 12px calc(var(--safe-b) + 20px);
+  overflow-x:hidden;
+}
+#topbar{position:fixed;top:0;left:0;right:0;z-index:50;
+  padding:calc(var(--safe-t) + 10px) 14px 10px;
+  display:flex;gap:10px;align-items:center;
+  background:linear-gradient(180deg,rgba(13,13,16,.95) 60%,rgba(13,13,16,0));
+  pointer-events:none}
+#topbar a{pointer-events:auto}
+.navbtn{display:inline-block;padding:10px 16px;border-radius:10px;
+  background:var(--card);border:1px solid #2c2c33;color:var(--ink);
+  text-decoration:none;font-weight:600;font-size:15px;
+  box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.navbtn:active{transform:translateY(1px)}
+
+main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+
+#scene{position:relative;width:100%;border-radius:14px;overflow:hidden;
+  border:1px solid #2c2c33;background:#000}
+#scene img{display:block;width:100%;height:auto}
+.cap-guy{position:absolute; right:6%; top:4%;
+  font-size:clamp(14px,3.4vw,26px); font-weight:800; color:var(--ink);
+  text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.8); white-space:nowrap}
+
+/* the stone panel — scrollable list */
+#panel{
+  position:absolute; left:14%; top:14%; width:29%; height:46%;
+  display:flex; flex-direction:column;
+  overflow:hidden; border-radius:8px;
+  background:rgba(60,60,64,.55); backdrop-filter:blur(1px);
+}
+#names{
+  flex:1; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#f0e8d8 rgba(0,0,0,0);
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  padding:8px 10px; color:#0b0b0c; font-weight:800;
+  font-size:clamp(9px,1.9vw,15px); line-height:1.9;
+  text-shadow:0 0 1px #fff;
+}
+#names::-webkit-scrollbar{width:10px}
+#names::-webkit-scrollbar-track{background:rgba(0,0,0,.15);border-radius:6px}
+#names::-webkit-scrollbar-thumb{background:#e8e2d4;border-radius:6px;border:1px solid #6a6a6e}
+.nm{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.nm::before{content:'';width:6px;height:6px;border-radius:50%;background:#1a1a1c;flex:0 0 6px}
+.cap-stone{position:absolute; left:14%; top:61%; width:29%;
+  font-size:clamp(9px,2vw,15px); font-weight:800; color:#f5f0e6;
+  text-shadow:0 1px 4px #000; text-align:center;
+  background:rgba(0,0,0,.3); border-radius:6px; padding:5px 2px}
+
+#scrollhint{text-align:center;color:var(--mut);font-size:13px;height:18px}
+
+.recent{background:var(--card);border:1px solid #2c2c33;border-radius:14px;padding:14px 16px}
+.recent h2{font-size:16px;margin-bottom:10px;color:var(--ink)}
+.item{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid #232329;
+  font-size:14px;flex-wrap:wrap}
+.item:last-child{border-bottom:none}
+.item .nm2{font-weight:700;overflow-wrap:anywhere}
+.item .who{color:var(--accent);font-weight:600}
+.item .when{color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap}
+
+/* bottom-right obvious CTA */
+#cta{position:fixed;right:16px;bottom:calc(var(--safe-b) + 16px);z-index:50}
+#cta a{display:inline-block;padding:14px 20px;border-radius:14px;
+  background:var(--accent);color:#fff;font-weight:800;font-size:16px;
+  text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#cta a:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+
+<div id="topbar"><a class="navbtn" href="index.html">🪦 check out the grave</a></div>
+
+<main>
+  <div id="scene">
+    <img src="template.png" alt="a guy posing at a grave">
+    <div class="cap-guy">GR&nbsp;11</div>
+    <div id="panel"><div id="names"></div></div>
+    <div class="cap-stone">seniors who<br>will be missed</div>
+  </div>
+  <div id="scrollhint"></div>
+
+  <div class="recent">
+    <h2>🕯 Fresh flowers (newest first)</h2>
+    <div id="feed"></div>
+  </div>
+</main>
+
+<div id="cta"><a href="index.html">➕ Add a name</a></div>
+
+<script>
+const fmt=t=>{try{return new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+fetch('list.json?ts='+Date.now()).then(r=>r.json()).then(data=>{
+  // stone list: unique names + counts, alphabetical
+  const counts={};
+  for(const e of data.entries){ for(const n of e.names){ counts[n]=(counts[n]||0)+1; } }
+  const uniq=[...Object.keys(counts)].sort((a,b)=>a.localeCompare(b));
+  const el=document.getElementById('names');
+  el.innerHTML = uniq.map(n=>'<div class="nm">'+n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+(counts[n]>1?' ×'+counts[n]:'')+'</div>').join('')
+    || '<div class="nm">the first one goes here…</div>';
+  if(el.scrollHeight>el.clientHeight+4){
+    document.getElementById('scrollhint').textContent='⇕ scroll the stone — '+uniq.length+' souls';
+  } else {
+    document.getElementById('scrollhint').textContent=uniq.length+' souls rest here';
+  }
+  // feed: newest first, raw entries
+  const feed=[...data.entries].reverse().map(e=>{
+    const who = e.by==='anonymous' ? '<span class="who">anonymous</span>' : '<span class="who">'+e.by.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>';
+    const ns = e.names.map(n=>n.replace(/&/g,'&amp;').replace(/</g,'&lt;')).join(', ');
+    return '<div class="item"><span class="nm2">'+ns+'</span> '+who+'<span class="when">'+fmt(e.at)+'</span></div>';
+  }).join('');
+  document.getElementById('feed').innerHTML = feed || '<div class="item"><span class="nm2">nothing yet. be the first.</span></div>';
+}).catch(()=>{ document.getElementById('names').innerHTML='<div class="nm">…</div>'; });
+</script>
+</body>
+</html>

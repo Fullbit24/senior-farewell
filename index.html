@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Six Feet Under — Class of '26</title>
+<meta name="description" content="A memorial for the seniors we'll miss.">
+<style>
+:root{
+  --bg:#0d0d10; --card:#17171c; --ink:#f2ede4; --mut:#9a938a;
+  --accent:#c0392b; --stone:#8d8d90;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-text-size-adjust:100%}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--ink);
+  min-height:100vh; min-height:100dvh;
+  padding:calc(var(--safe-t) + 12px) 12px calc(var(--safe-b) + 90px);
+  overflow-x:hidden;
+}
+/* top-left nav — always visible */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:50;
+  padding:calc(var(--safe-t) + 10px) 14px 10px;
+  display:flex;gap:10px;align-items:center;
+  background:linear-gradient(180deg,rgba(13,13,16,.95) 60%,rgba(13,13,16,0));
+  pointer-events:none}
+#topbar a{pointer-events:auto}
+.navbtn{
+  display:inline-block;padding:10px 16px;border-radius:10px;
+  background:var(--card);border:1px solid #2c2c33;color:var(--ink);
+  text-decoration:none;font-weight:600;font-size:15px;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+.navbtn:active{transform:translateY(1px)}
+
+main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+
+/* the photo setup */
+#scene{position:relative;width:100%;border-radius:14px;overflow:hidden;
+  border:1px solid #2c2c33;background:#000}
+#scene img{display:block;width:100%;height:auto}
+/* caption above the guy's head (right side of photo) */
+.cap-guy{
+  position:absolute; right:6%; top:4%;
+  font-size:clamp(14px,3.4vw,26px); font-weight:800; color:var(--ink);
+  text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.8);
+  white-space:nowrap;
+}
+/* caption under the list on the stone */
+.cap-stone{
+  position:absolute; left:16%; top:55%; width:24%;
+  font-size:clamp(8px,1.9vw,14px); font-weight:700; color:#f5f0e6;
+  text-shadow:0 1px 4px #000; text-align:center;
+  background:rgba(0,0,0,.25); border-radius:6px; padding:4px 2px;
+}
+@media (max-width:480px){ .cap-stone{left:14%;top:56%;width:26%} }
+
+h1{font-size:clamp(22px,5vw,32px);text-align:center;margin-top:4px}
+.sub{color:var(--mut);text-align:center;font-size:15px}
+
+/* form card */
+#card{background:var(--card);border:1px solid #2c2c33;border-radius:14px;padding:16px}
+.row{display:flex;gap:8px;margin-bottom:10px}
+.row input[type=text]{
+  flex:1;min-width:0;padding:12px 14px;border-radius:10px;
+  border:1px solid #3a3a42;background:#0f0f13;color:var(--ink);font-size:16px}
+.addbtn{width:46px;flex:0 0 46px;border-radius:10px;border:1px solid #3a3a42;
+  background:#22222a;color:var(--ink);font-size:24px;font-weight:700;cursor:pointer}
+.addbtn:active{transform:scale(.96)}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0;color:var(--mut);font-size:14px}
+.who input{accent-color:var(--accent);width:18px;height:18px}
+#nameYour{transition:opacity .3s}
+#go{
+  width:100%;padding:14px;border-radius:12px;border:none;
+  background:var(--accent);color:#fff;font-size:17px;font-weight:800;
+  cursor:pointer;letter-spacing:.5px}
+#go:disabled{opacity:.45;cursor:not-allowed}
+#msg{text-align:center;font-size:14px;color:var(--mut);min-height:20px;margin-top:8px}
+#msg.ok{color:#7dc98a}
+.dupe{color:#e6b35a;font-size:13px;margin:-4px 0 10px}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <a class="navbtn" href="grave.html">🪦 check out the grave</a>
+</div>
+
+<main>
+  <div id="scene">
+    <img src="template.png" alt="a guy posing at a grave">
+    <div class="cap-guy">GR&nbsp;11</div>
+    <div class="cap-stone">seniors who<br>will be missed</div>
+  </div>
+
+  <h1>Who will you miss?</h1>
+  <p class="sub">Light a candle. Leave a name. They'll never know… probably.</p>
+
+  <div id="card">
+    <div id="rows">
+      <div class="row">
+        <input type="text" maxlength="60" placeholder="Name of a senior" autocomplete="off">
+        <button class="addbtn" title="add another" aria-label="add another">+</button>
+      </div>
+    </div>
+    <p class="dupe" id="dupeMsg" hidden></p>
+    <div class="who">
+      <input type="checkbox" id="anon">
+      <label for="anon">Go anonymous</label>
+      <span id="howmany" style="margin-left:auto"></span>
+    </div>
+    <button id="go">Rest In Peace ✝</button>
+    <p id="msg"></p>
+  </div>
+</main>
+
+<script>
+const rows=document.getElementById('rows'), go=document.getElementById('go'),
+msg=document.getElementById('msg'), dupeMsg=document.getElementById('dupeMsg'),
+anon=document.getElementById('anon'), nameYour=document.createElement('input');
+
+// your-name box sits under the name rows
+nameYour.type='text'; nameYour.maxLength=40; nameYour.placeholder='Your name';
+nameYour.autocomplete='off';
+nameYour.id='nameYour';
+nameYour.style.cssText='width:100%;padding:12px 14px;border-radius:10px;border:1px solid #3a3a42;background:#0f0f13;color:var(--ink);font-size:16px;margin-bottom:12px';
+document.querySelector('.who').before(nameYour);
+
+function addRow(){
+  const d=document.createElement('div'); d.className='row';
+  d.innerHTML='<input type="text" maxlength="60" placeholder="Name of a senior" autocomplete="off"><button class="addbtn" aria-label="add another">+</button>';
+  rows.appendChild(d);
+}
+rows.addEventListener('click',e=>{
+  if(e.target.classList.contains('addbtn')) addRow();
+});
+
+// how many times names have appeared (dedupe meter)
+const countsUrl='counts.json';
+fetch(countsUrl).then(r=>r.ok?r.json():{}).then(c=>{
+  const n=Object.values(c).reduce((a,b)=>a+b,0);
+  document.getElementById('howmany').textContent = n? n+' names rest here':'';
+}).catch(()=>{});
+
+const LOCK='sg_submit';
+function locked(){ const t=localStorage.getItem(LOCK); return t && Date.now()-t < 30000; }
+
+go.addEventListener('click',()=>{
+  const names=[...rows.querySelectorAll('input')]
+    .map(i=>i.value.trim()).filter(Boolean);
+  if(!names.length){ msg.textContent='at least ONE name, choom.'; return; }
+  const seen=new Set(), dupes=[];
+  for(const n of names){
+    const k=n.toLowerCase();
+    if(seen.has(k)) dupes.push(n);
+    seen.add(k);
+  }
+  if(dupes.length){
+    dupeMsg.hidden=false;
+    dupeMsg.textContent='they already died once in this form: '+dupes.join(', ');
+    return;
+  }
+  dupeMsg.hidden=true;
+  if(locked()){
+    msg.textContent='the ground needs 30 seconds to settle. try again in a moment.';
+    return;
+  }
+  const who = anon.checked ? 'anonymous' : (nameYour.value.trim()||'anonymous');
+  const ts = new Date().toISOString();
+  const body = 'names: '+names.join(' | ')+'\nby: '+who+'\nat: '+ts;
+  const url = 'https://github.com/Fullbit24/senior-grave/issues/new'
+    + '?title=' + encodeURIComponent(' RIP: '+names.slice(0,3).join(', ')+(names.length>3?' +'+(names.length-3):''))
+    + '&body=' + encodeURIComponent(body);
+  localStorage.setItem(LOCK, Date.now());
+  msg.textContent='opening the gates…';
+  window.location.href=url;
+});
+// show your-name only if not anon
+anon.addEventListener('change',()=>{ nameYour.style.opacity=anon.checked?'.35':'1'; });
+</script>
+</body>
+</html>
