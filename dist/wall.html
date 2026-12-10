@@ -265,7 +265,10 @@ fetch('/api/names').then(r=>r.json()).then(d=>{
   }
   const feed=entries.map(e=>{
     const who = e.by==='anonymous' ? '<span class="who">anonymous</span>' : '<span class="who">'+esc(e.by)+'</span>';
-    return '<div class="item"><span class="nm2">'+e.names.map(esc).join(', ')+'</span> '+who+
+    const nm = e.names.length>1
+      ? e.names.map(esc).join('<br>')
+      : '<span class="nm2">'+esc(e.names[0])+'</span>';
+    return '<div class="item">'+nm+' '+who+
       '<span class="when">'+fmt(e.at)+'</span></div>';
   }).join('');
   document.getElementById('feed').innerHTML = feed || '<div class="item"><span class="nm2">the stone is blank. for now.</span></div>';
