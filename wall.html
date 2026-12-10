@@ -252,11 +252,16 @@ const fmt=t=>{try{return new Date(t).toLocaleString([],{day:'numeric',month:'sho
 
 fetch('/api/names').then(r=>r.json()).then(d=>{
   const entries=(d.entries||[]);
-  const counts={};
-  for(const e of entries) for(const n of e.names) counts[n]=(counts[n]||0)+1;
-  const uniq=[...Object.keys(counts)].sort((a,b)=>a.localeCompare(b));
+  // conteo sin importar mayúsculas: 'Ubaid' y 'ubaid' son el mismo nombre (×N)
+  const counts={}, canon={};
+  for(const e of entries) for(const n of e.names){
+    const k=n.toLowerCase();
+    if(!(k in canon)) canon[k]=n;
+    counts[k]=(counts[k]||0)+1;
+  }
+  const uniq=Object.keys(counts).sort((a,b)=>canon[a].localeCompare(canon[b]));
   const el=document.getElementById('names');
-  el.innerHTML = uniq.map(n=>'<div class="nm">'+esc(n)+(counts[n]>1?' ×'+counts[n]:'')+'</div>').join('')
+  el.innerHTML = uniq.map(k=>'<div class="nm">'+esc(canon[k])+(counts[k]>1?' ×'+counts[k]:'')+'</div>').join('')
     || '<div class="nm">the first name goes here</div>';
   if(el.scrollHeight>el.clientHeight+4){
     document.getElementById('scrollhint').textContent='scroll the stone — '+uniq.length+' souls rest here';
