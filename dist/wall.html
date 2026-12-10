@@ -66,7 +66,7 @@ h1{font-size:clamp(20px,4.5vw,30px);text-align:center;font-weight:normal;
   text-shadow:0 1px 3px #000; text-align:center; letter-spacing:.12em;
   background:rgba(0,0,0,.5); padding:8px 3px;
   transform:translateZ(10px) rotateZ(-3.6deg); display:flex; align-items:center; justify-content:center}
-#scrollhint{text-align:center;color:var(--dim);font-style:italic;font-size:13px;min-height:18px}
+#scrollhint{text-align:center;color:var(--mid);font-style:italic;font-size:14px;min-height:20px;letter-spacing:.04em}
 
 .recent{border-top:1px solid #2e2e2e;border-bottom:1px solid #2e2e2e;padding:14px 2px}
 .recent h2{font-size:13px;letter-spacing:.3em;text-transform:uppercase;
@@ -264,7 +264,7 @@ fetch('/api/names').then(r=>r.json()).then(d=>{
   el.innerHTML = uniq.map(k=>'<div class="nm">'+esc(canon[k])+(counts[k]>1?' ×'+counts[k]:'')+'</div>').join('')
     || '<div class="nm">the first name goes here</div>';
   if(el.scrollHeight>el.clientHeight+4){
-    document.getElementById('scrollhint').textContent='scroll the stone — '+uniq.length+' souls rest here';
+    document.getElementById('scrollhint').textContent='⇕ scroll the stone — '+uniq.length+' souls rest here';
   } else {
     document.getElementById('scrollhint').textContent=uniq.length+' souls rest here';
   }
